@@ -1,17 +1,12 @@
+import seedWordsData from './seedWords.json'
 import type { WordItem, WordRepository } from '../types/word';
 
 const DB_NAME = 'vocab_web_store';
 const STORE_NAME = 'words';
 
-const SEED_WORDS: WordItem[] = [
-    {
-        word: 'wisdom',
-        phonetic: '/ˈwɪzdəm/',
-        pos: 'n.',
-        meaning: '智慧',
-        level: 1,
-    },
-];
+const SEED_WORDS: WordItem[] = (seedWordsData as WordItem[]).map(
+    ({ id: _id, ...rest }) => rest
+);
 
 function openWordDb(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
