@@ -41,8 +41,12 @@ function prevCard() {
 }
 
 onMounted(async () => {
+  const repo = getWordRepo();
+  loading.value = true;
+  errorMsg.value = '';
   try {
-    words.value = await getWordRepo().getWords();
+    words.value = await repo.resetSeedWords();
+    currentIndex.value = 0;
   } catch (err) {
     errorMsg.value = err instanceof Error ? err.message : String(err);
   } finally {

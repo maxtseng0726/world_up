@@ -9,5 +9,5 @@ export interface WordItem {
 
 export interface WordRepository {
     getWords(): Promise<WordItem[]>;
-    addWord(item: WordItem): Promise<WordItem>;
+    resetSeedWords(): Promise<WordItem[]>;
 }
