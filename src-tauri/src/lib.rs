@@ -1,6 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -98,19 +98,42 @@ fn get_words(app: AppHandle) -> Result<Vec<WordItem>, String> {
 }
 
 #[tauri::command]
-fn add_word(app: AppHandle, item: WordItem) -> Result<WordItem, String> {
-    let conn = open_db(&app)?;
-    conn.execute(
-        "INSERT INTO words (word, phonetic, pos, meaning, level) VALUES (?1, ?2, ?3, ?4, ?5)",
-        params![item.word, item.phonetic, item.pos, item.meaning, item.level],
-    )
-    .map_err(|e| format!("Failed to add word: {e}"))?;
+fn reset_seed_words(app: AppHandle) -> Result<Vec<WordItem>, String> {
+    let dest_path = target_db_path(&app)?;
 
-    let new_id = conn.last_insert_rowid();
-    Ok(WordItem {
-        id: Some(new_id),
-        ..item
-    })
+    if let Some(parent) = dest_path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("Failed to create app_data_dir directory: {e}"))?;
+    }
+
+    let resource_path = app
+        .path()
+        .resolve("database/vocabulary.db", BaseDirectory::Resource)
+        .map_err(|e| format!("Failed to resolve resource path database/vocabulary.db: {e}"))?;
+
+    if resource_path.exists() {
+        fs::copy(&resource_path, &dest_path)
+            .map_err(|e| format!("Failed to overwrite database from seed: {e}"))?;
+    } else {
+        let conn = Connection::open(&dest_path)
+            .map_err(|e| format!("Failed to open database: {e}"))?;
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS words (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                word TEXT NOT NULL,
+                phonetic TEXT,
+                pos TEXT,
+                meaning TEXT NOT NULL,
+                level INTEGER NOT NULL
+            )",
+            [],
+        )
+            .map_err(|e| format!("Failed to create words table: {e}"))?;
+        conn.execute("DELETE FROM words", [])
+            .map_err(|e| format!("Failed to clear words table: {e}"))?;
+    }
+
+    get_words(app)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -123,7 +146,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_words, add_word])
+        .invoke_handler(tauri::generate_handler![get_words, reset_seed_words])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
