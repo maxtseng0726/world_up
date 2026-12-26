@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "world_up",
+  "productName": "WorldUp",
   "version": "0.1.0",
-  "identifier": "com.max.world_up",
+  "identifier": "com.max.worldup",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "world_up",
+        "title": "WorldUp",
         "width": 800,
         "height": 600
       }
