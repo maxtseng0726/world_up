@@ -33,9 +33,10 @@ const routes: Array<RouteRecordRaw> = [
     props: true,
   },
   {
-    path: "/wordcard",
+    path: "/cards/:level",
     name: "WordCard",
     component: WordCard,
+    props: true,
   }
 ];
 

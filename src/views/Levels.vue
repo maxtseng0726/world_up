@@ -4,32 +4,40 @@ const router = useRouter();
 const goToHome = () => {
   router.push("/home");
 };
+const levels=[
+  {level: 1, label: "level I"},
+  {level: 2, label: "level II"},
+  {level: 3, label: "level III"},
+  {level: 4, label: "level IV"},
+  {level: 5, label: "level V"},
+  {level: 6, label: "level VI"}
+]
+const goToWordCard = (level: number) => {
+  router.push({
+    name: "WordCard",
+    params: { level: String(level) },
+  });
+};
 </script>
 <template>
   <main>
     <h1>World Up</h1>
     <div class="nav-bar-top">
-      <button @click="goToHome" class="back-btn">← Back</button>
+      <button type="button" @click="goToHome" class="back-btn">← Back</button>
     </div>
-    <router-link to="/vocabs/lv1_vocab.pdf" class="btn-link">
-      <button class="btn">level I</button>
-    </router-link>
-    <router-link to="/vocabs/lv2_vocab.pdf" class="btn-link">
-      <button class="btn">level II</button>
-    </router-link>
-    <router-link to="/vocabs/lv3_vocab.pdf" class="btn-link">
-      <button class="btn">level III</button>
-    </router-link>
-    <router-link to="/vocabs/lv4_vocab.pdf" class="btn-link">
-      <button class="btn">level IV</button>
-    </router-link>
-    <router-link to="/vocabs/lv5_vocab.pdf" class="btn-link">
-      <button class="btn">level V</button>
-    </router-link>
+    <button
+        v-for="item in levels"
+        :key="item.level"
+        type="button"
+        class="btn"
+        @click="goToWordCard(item.level)"
+    >
+      {{ item.label }}
+    </button>
   </main>
 </template>
 
-<style>
+<style scoped>
 main {
   text-align: center;
   padding-top: 150px;
@@ -68,7 +76,8 @@ main {
   display: block;
   margin: 25px auto;
   padding: 50px 70px;
-  width: 500px;
+  width: min(500px, 90%);
+  box-sizing: border-box;
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.3);

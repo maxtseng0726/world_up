@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 
 const router = useRouter();
 const goToLevels = () => {
-  router.push("/wordcard");
+  router.push("/levels");
 };
 </script>
 
