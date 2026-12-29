@@ -1,12 +1,124 @@
-html,
-body,
-#app {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+TC:wght@400;500;700&display=swap");
+
+:root {
+  --bg: #EEF2F7;
+  --surface: #FFFFFF;
+  --ink: #1B2540;
+  --muted: #5D6B88;
+  --line: #D5DDEA;
+
+  --accent: #2F5BEA;
+  --accent-ink: #FFFFFF;
+
+  --ok: #1F8A5B;
+  --okbg: #DDF3E9;
+
+  --bad: #C8423B;
+  --badbg: #F9E1DF;
+
+  font-family:
+          "Noto Sans TC",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Microsoft JhengHei",
+          sans-serif;
+
+  font-size: 16px;
+  line-height: 1.6;
+
+  color: var(--ink);
+  background: var(--bg);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141A2B;
+    --surface: #1D2540;
+    --ink: #E8ECF7;
+    --muted: #9AA7C7;
+    --line: #323D61;
+
+    --accent: #7C9BFF;
+    --accent-ink: #0F1530;
+
+    --ok: #5FD3A0;
+    --okbg: #1B3A30;
+
+    --bad: #FF8A80;
+    --badbg: #472225;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #141A2B;
+  --surface: #1D2540;
+  --ink: #E8ECF7;
+  --muted: #9AA7C7;
+  --line: #323D61;
+
+  --accent: #7C9BFF;
+  --accent-ink: #0F1530;
+
+  --ok: #5FD3A0;
+  --okbg: #1B3A30;
+
+  --bad: #FF8A80;
+  --badbg: #472225;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-padding-top: env(safe-area-inset-top, 0);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+
+  background: var(--bg);
+  color: var(--ink);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
