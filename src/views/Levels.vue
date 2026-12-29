@@ -1,103 +1,171 @@
 <script setup lang="ts">
-import {useRouter} from "vue-router";
+import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { getWordRepo } from "../word";
+import { userStore } from "../scripts/store";
+import type { WordItem } from "../types/word";
+
 const router = useRouter();
-const goToHome = () => {
-  router.push("/home");
-};
-const levels=[
-  {level: 1, label: "level I"},
-  {level: 2, label: "level II"},
-  {level: 3, label: "level III"},
-  {level: 4, label: "level IV"},
-  {level: 5, label: "level V"},
-  {level: 6, label: "level VI"}
-]
-const goToWordCard = (level: number) => {
+
+const words = ref<WordItem[]>([]);
+const loading = ref(true);
+const errorMsg = ref("");
+
+const levels = [1, 2, 3, 4, 5, 6];
+
+const colors = [
+  "#3BA776",
+  "#4C9BD6",
+  "#6B7BE8",
+  "#B06BD6",
+  "#E0884A",
+  "#D65A6E",
+];
+
+function getLevelWords(level: number) {
+  return words.value.filter(w => w.level === level);
+}
+
+function getKnownCount(level: number) {
+  return getLevelWords(level).filter(
+      w => userStore.isKnown(w.word)
+  ).length;
+}
+
+function goToWordCard(level: number) {
   router.push({
     name: "WordCard",
     params: { level: String(level) },
   });
-};
+}
+
+onMounted(async () => {
+  try {
+    words.value = await getWordRepo().getWords();
+  } catch (error) {
+    errorMsg.value =
+        error instanceof Error ? error.message : String(error);
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
+
 <template>
-  <main>
-    <h1>World Up</h1>
-    <div class="nav-bar-top">
-      <button type="button" @click="goToHome" class="back-btn">← Back</button>
-    </div>
-    <button
-        v-for="item in levels"
-        :key="item.level"
-        type="button"
-        class="btn"
-        @click="goToWordCard(item.level)"
-    >
-      {{ item.label }}
+  <main class="page">
+    <button class="back" @click="router.push('/home')">
+      ← 回首頁
     </button>
+
+    <h1>選擇等級</h1>
+    <p class="sub">選擇適合你的英文單字程度。</p>
+
+    <p v-if="loading">載入單字中...</p>
+    <p v-else-if="errorMsg" class="error">{{ errorMsg }}</p>
+
+    <div v-else class="levels">
+      <button
+          v-for="(level, index) in levels"
+          :key="level"
+          class="level-card"
+          :style="{ '--level-color': colors[index] }"
+          @click="goToWordCard(level)"
+      >
+        <b>Level {{ level }}</b>
+
+        <span>
+          已記得 {{ getKnownCount(level) }} /
+          {{ getLevelWords(level).length }}
+        </span>
+
+        <div class="meter">
+          <i
+              :style="{
+              width: `${
+                getLevelWords(level).length
+                  ? getKnownCount(level) / getLevelWords(level).length * 100
+                  : 0
+              }%`
+            }"
+          ></i>
+        </div>
+      </button>
+    </div>
   </main>
 </template>
 
 <style scoped>
-main {
-  text-align: center;
-  padding-top: 150px;
-  background-image:
-    linear-gradient(#00000055, #00000055), url("../assets/bg_levels.jpg");
-  background-size: cover;
-  background-position: center;
+.page {
+  max-width: 520px;
   min-height: 100vh;
+  margin: auto;
+  padding: 24px 16px 100px;
 }
 
-.nav-bar-top {
-  max-width: 800px;
-  margin: 0 auto 20px auto;
+.back {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
 }
 
-.back-btn {
-  color: #fff;
-  text-decoration: none;
-  font-family: "Trebuchet MS", sans-serif;
-  font-weight: bold;
-  font-size: 16px;
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.back-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
-}
-.btn-link {
-  text-decoration: none;
-}
-
-.btn {
-  display: block;
-  margin: 25px auto;
-  padding: 50px 70px;
-  width: min(500px, 90%);
-  box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 20px;
-  font-size: 25px;
-  font-family: "Trebuchet MS", sans-serif;
-  font-weight: bold;
-  letter-spacing: 2px;
-  color: whitesmoke;
-}
-
-.btn:hover {
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  transition: 0.3s;
-}
 h1 {
-  text-align: center;
-  color: whitesmoke;
-  font-family: Georgia, serif;
-  font-weight: bold;
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  font-size: 30px;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.level-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--level-color);
+  border-radius: 16px;
+  padding: 18px 14px;
+  cursor: pointer;
+}
+
+.level-card b {
+  display: block;
+  font-family: "DM Serif Display", serif;
+  font-size: 25px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.level-card span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.meter {
+  height: 5px;
+  background: var(--line);
+  border-radius: 5px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+
+.error {
+  color: var(--bad);
 }
 </style>

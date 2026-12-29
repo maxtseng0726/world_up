@@ -1,104 +1,153 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { userStore } from "../scripts/store";
 
 const router = useRouter();
-const selectedMinutes = ref("");
 
-const saveGoalAndNavigate = () => {
-  if (!selectedMinutes.value) {
-    alert("Please select your goal first!");
-    return;
-  }
+const selectedMinutes = ref(userStore.dailyGoal);
 
-  // Store the variable
+function saveGoalAndNavigate() {
   userStore.setGoal(selectedMinutes.value);
-
-  // Navigate to Home
   router.push("/home");
-};
+}
 </script>
 
 <template>
-  <main>
+  <main class="page">
+    <button class="back" @click="router.push('/home')">
+      ← 回首頁
+    </button>
+
+    <div class="brand">World Up!</div>
+
     <h1>Nice to meet you!</h1>
+    <p class="sub">設定你的每日英文學習目標。</p>
 
-    <div class="goal-selection">
-      <h2>Goals:</h2>
+    <section class="panel">
+      <h2>Daily Learning Goal</h2>
 
-      <select v-model="selectedMinutes">
-        <option disabled selected value="">Set your goals</option>
-        <option value="15">15 mins</option>
-        <option value="20">20 mins</option>
-        <option value="25">25 mins</option>
-        <option value="30">30 mins</option>
-        <option value="35">35 mins</option>
-        <option value="40">40 mins</option>
-        <option value="45">45 mins</option>
-        <option value="50">50 mins</option>
-        <option value="55">55 mins</option>
-        <option value="60">60 mins</option>
-      </select>
+      <div class="goal">
+        <button
+            class="step"
+            @click="selectedMinutes = Math.max(5, selectedMinutes - 5)"
+        >
+          −
+        </button>
 
-      <button class="confirm-btn" @click="saveGoalAndNavigate">Confirm</button>
-    </div>
+        <strong>{{ selectedMinutes }} 分鐘</strong>
+
+        <button
+            class="step"
+            @click="selectedMinutes = Math.min(180, selectedMinutes + 5)"
+        >
+          +
+        </button>
+      </div>
+
+      <div class="chips">
+        <button
+            v-for="n in [15, 30, 45, 60, 90]"
+            :key="n"
+            class="chip"
+            :class="{ active: selectedMinutes === n }"
+            @click="selectedMinutes = n"
+        >
+          {{ n }} 分鐘
+        </button>
+      </div>
+
+      <button class="confirm" @click="saveGoalAndNavigate">
+        Confirm
+      </button>
+    </section>
   </main>
 </template>
 
 <style scoped>
-main {
-  text-align: center;
-  padding-top: 150px;
-  background-image:
-    linear-gradient(#00000055, #00000055), url("../assets/bg_goals.jpg");
-  background-size: cover;
-  background-position: center;
+.page {
+  max-width: 520px;
   min-height: 100vh;
+  margin: auto;
+  padding: 24px 16px 100px;
+}
+
+.brand {
+  color: var(--accent);
+  font-family: "DM Serif Display", serif;
+  font-size: 38px;
+  margin: 20px 0;
 }
 
 h1 {
-  margin-bottom: 20px;
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  font-size: 30px;
 }
 
-h2 {
-  font-size: 24px;
-  margin-bottom: 20px;
-  font-family: "courier new", courier, monospace;
-  font-weight: 500;
+.sub, .back {
+  color: var(--muted);
 }
 
-.goal-selection {
+.back {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
   margin-top: 30px;
-  text-align: center;
-  background-color: #ffffff33;
+}
+
+.goal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24px 0;
+  font-size: 22px;
+}
+
+.step {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  width: 300px;
-  border: 1px solid #ffffff66;
-  padding: 30px;
-  margin: 0 auto;
 }
 
-select {
-  width: 200px;
-  height: 40px;
-  font-size: 18px;
-  display: block;
-  margin: 0 auto 20px auto; /* Centers the select element horizontally */
+.chip.active {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
-.confirm-btn {
-  padding: 10px 20px;
-  font-size: 16px;
-  width: 200px;
-  height: 30px;
-  margin-top: 40px;
-  border-radius: 10px;
-  border: none;
-}
-
-.confirm-btn:hover {
-  background-color: #202da0;
+.confirm {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
   color: white;
+  font-size: 17px;
+  margin-top: 30px;
+  cursor: pointer;
 }
 </style>
